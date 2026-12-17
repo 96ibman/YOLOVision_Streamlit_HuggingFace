@@ -1,20 +1,16 @@
 import streamlit as st
 from PIL import Image
-import torch
-from io import BytesIO
-import numpy as np
-import cv2
+from ultralytics import YOLO
 
 st.set_page_config(page_title="YOLO Object Detection", layout="centered")
 
 st.title("YOLO Object Detection App")
 st.write("Upload an image and let the YOLOv5 model detect objects in it.")
 
-# Load YOLOv5 model from Ultralytics
+# Load YOLOv5su model from Ultralytics
 @st.cache_resource
 def load_model():
-    model = torch.hub.load('ultralytics/yolov5', 'yolov5s', pretrained=True)
-    return model
+    return YOLO("yolov5su.pt")
 
 model = load_model()
 
@@ -28,11 +24,8 @@ if uploaded_file:
     if st.button("Detect Objects"):
         with st.spinner("Detecting..."):
             results = model(img)
+            annotated_bgr = results[0].plot()
+            detected_img = Image.fromarray(annotated_bgr[:, :, ::-1])
 
-            
-            results.render() 
-            detected_img = Image.fromarray(results.ims[0])
-            
             st.image(detected_img, caption="Detected Objects", use_container_width=True)
-
             st.success("Done!")
